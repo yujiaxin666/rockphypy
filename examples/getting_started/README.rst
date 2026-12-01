@@ -1,4 +1,4 @@
 Rock physics basics 
 ===================
 
-Here you can see how to run a simple rockphypy example.
+Examples of rockphypy applied to practical problems in reservoir characterization and CO2 storage.
