@@ -1,4 +1,4 @@
 Applications 
 ============
 
-Here you can see how to run apply rockphypy to solving practical questions. 
+Short examples of the basic rock physics models in rockphypy

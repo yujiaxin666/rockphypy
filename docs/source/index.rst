@@ -7,6 +7,13 @@
    :width: 250px
    :align: left
    :alt: rockphypy logo
+   :class: only-light
+
+.. image:: _static/logo_dark.png
+   :width: 250px
+   :align: left
+   :alt: rockphypy logo
+   :class: only-dark
 
 An extensive Python library for rock physics modeling
 *****************************************************
