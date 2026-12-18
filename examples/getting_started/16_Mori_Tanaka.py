@@ -8,7 +8,8 @@ Mori-Tanaka scheme
 import numpy as np
 import matplotlib.pyplot as plt
 plt.rcParams['font.size']=14
-plt.rcParams['font.family']='arial'
+plt.rcParams['font.family']='sans-serif'
+plt.rcParams['font.sans-serif']=['Arial', 'DejaVu Sans'] # use Arial if installed, otherwise DejaVu Sans without warning
 plt.rcParams['axes.labelpad'] = 10.0
 plt.rcParams["figure.figsize"] = (6,6)
 
@@ -120,10 +121,8 @@ plt.tight_layout()
 Alpha = [1, 0.3, 0.1, 0.03, 0.001]  # aspect ratios of the inclusions
 colors = ['#84b9f3', '#338ced', '#2370cd', '#1757ac', '#0e3d7e']  # light to dark: spheres to disks
 
-cases = [('Soft inclusions in stiff matrix', K1, G1, K2, G2, 1-f),
-         ('Stiff inclusions in soft matrix', K2, G2, K1, G1, f)]
-
-for title, Km, Gm, Ki, Gi, x in cases:
+def plot_MT_shape(title, Km, Gm, Ki, Gi, x):
+    """plot MT estimates for different aspect ratios together with the HS bounds"""
     fig, ax = plt.subplots(1, 2, figsize=(13, 6))
     fig.suptitle(title)
     for alpha, c in zip(Alpha, colors):
@@ -140,9 +139,20 @@ for title, Km, Gm, Ki, Gi, x in cases:
     ax[0].legend(loc='upper left', fontsize=12)
     plt.tight_layout()
 
+# %%
+# Soft inclusions in a stiff matrix: the matrix is the stiff phase, the inclusion fraction is :math:`1-f`
+
+plot_MT_shape('Soft inclusions in stiff matrix', K1, G1, K2, G2, 1-f)
 
 # %%
-# For soft inclusions in a stiff matrix, spheres give the upper HS bound. As the inclusions become flatter, the MT estimates move down, and the disks (:math:`\alpha` = 0.001) almost coincide with the lower HS bound. Stiff inclusions in a soft matrix show the opposite: spheres give the lower bound and disks give the upper bound. For all aspect ratios, the two-phase MT estimates stay within the HS bounds.
+# Spheres give the upper HS bound. As the inclusions become flatter, the MT estimates move down, and the disks (:math:`\alpha` = 0.001) almost coincide with the lower HS bound.
+#
+# Stiff inclusions in a soft matrix: the matrix is the soft phase, the inclusion fraction is :math:`f`
+
+plot_MT_shape('Stiff inclusions in soft matrix', K2, G2, K1, G1, f)
+
+# %%
+# Here it is the opposite: spheres give the lower bound and disks give the upper bound. For all aspect ratios, the two-phase MT estimates stay within the HS bounds.
 #
 # This limit requires inclusions with a nonzero shear modulus. For dry or fluid-filled cracks, :math:`P^{mi}` and :math:`Q^{mi}` grow without limit as the aspect ratio goes to zero, and a very small crack fraction already softens the rock strongly.
 #
