@@ -1,4 +1,4 @@
 Applications 
 ============
 
-Short examples of the basic rock physics models in rockphypy
+Examples of rockphypy applied to practical problems in reservoir characterization and CO2 storage.
