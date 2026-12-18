@@ -820,6 +820,50 @@ class EM:
         return K_dry_dem, G_dry_dem,t
 
     @staticmethod
+    def Mori_Tanaka(Km, Gm, Ki, Gi, X, Alpha):
+        """Effective elastic moduli of a multi-phase composite using the Mori-Tanaka scheme. Each inclusion phase is embedded in the matrix phase and feels the average strain of the matrix, so the strain concentration factors P and Q are evaluated with the matrix moduli (in Berryman's SC approach they are evaluated with the effective moduli of the composite). Inclusions are assumed randomly oriented, i.e. the composite is statistically isotropic. See also: PQ_vectorize, Berryman_sc, MT_average
+
+        Parameters
+        ----------
+        Km : float
+            bulk modulus of matrix phase
+        Gm : float
+            shear modulus of matrix phase
+        Ki : array-like
+            1d array of bulk moduli of N inclusion phases, [K1,K2,...Kn]
+        Gi : array-like
+            1d array of shear moduli of N inclusion phases, [G1,G2,...Gn]
+        X : array-like
+            volume fractions of N inclusion phases, [x1,...xn], Sum(X) <= 1. The volume fraction of the matrix is 1-Sum(X). X can also be a 2d array of shape (m, N) to compute m composites at once, e.g. one row per time step.
+        Alpha : array-like
+            aspect ratios of N inclusion phases. Note that α <1 for oblate spheroids and α > 1 for prolate spheroids, α = 1 for spherical inclusions,[α1,α2...αn]. The matrix phase needs no aspect ratio.
+
+        References
+        ----------
+        Mori, T., & Tanaka, K. (1973). Average stress in matrix and average elastic energy of materials with misfitting inclusions. Acta Metallurgica, 21(5), 571-574.
+        Mavko, G., Mukerji, T., & Dvorkin, J. (2020). The Rock Physics Handbook, 3rd ed. Section 4.9, eqs 4.9.7 and 4.9.8.
+
+        Returns
+        -------
+        float or array
+            K_mt,G_mt: Effective bulk and shear moduli of the composite
+        """
+        Ki = np.atleast_1d(np.asarray(Ki, dtype=float))
+        Gi = np.atleast_1d(np.asarray(Gi, dtype=float))
+        Alpha = np.atleast_1d(np.asarray(Alpha, dtype=float))
+        X = np.asarray(X, dtype=float)
+
+        # strain concentration factors of a single inclusion in an infinite matrix
+        P, Q = EM.PQ_vectorize(Km, Gm, Ki, Gi, Alpha)
+
+        xm = 1 - np.sum(X, axis=-1) # volume fraction of the matrix phase, P=Q=1 for the matrix itself
+        # eqs 4.9.7 and 4.9.8 in Rock physics handbook 2020
+        K_mt = Km + np.dot(X, (Ki-Km)*P) / (xm + np.dot(X, P))
+        G_mt = Gm + np.dot(X, (Gi-Gm)*Q) / (xm + np.dot(X, Q))
+        return K_mt, G_mt
+
+
+    @staticmethod
     def SC_dilute(Km, Gm, Ki, Gi, f, mode):
         """Elastic solids with elastic micro-inclusions. Random distribution of dilute spherical micro-inclusions in a two phase composite.
 
