@@ -1,6 +1,5 @@
 #from import_path import rockphypy
 from rockphypy import EM
-
 import numpy as np
 from scipy.integrate import solve_ivp
 from rockphypy.utils import utils
@@ -277,3 +276,53 @@ class TestEM:
         result = EM.MT_average(f, Km, Gm,Km, Gm, Ki, Gi)
         expected_result = (np.array([ 5.        , 10.84269663, 17.83950617, 26.36986301, 37.        ]), np. array([10.        , 15.77381712, 23.02430955, 32.40103909, 45.        ]))
         assert np.allclose(result, expected_result, rtol=1e-6, atol=1e-6)
+
+
+    def test_Mori_Tanaka(self):
+        Km, Gm = 37, 44
+        K = [2.25, 76.8]
+        G = [0, 32]
+        X = [0.1, 0.2]
+        Alpha = [0.1, 1]
+        result = EM.Mori_Tanaka(Km, Gm, K, G, X, Alpha)
+        expected_result = (29.93684205160681, 26.871276147668386)
+        assert np.allclose(result, expected_result, rtol=1e-6, atol=1e-6)
+    def test_Mori_Tanaka_2d(self):
+        # one composite per row of X, e.g. one row per time step
+        Km, Gm = 37, 44
+        K = [0, 76.8]
+        G = [0, 32]
+        X = np.array([[0.05, 0.1], [0.1, 0.2], [0.2, 0.3]])
+        Alpha = [0.2, 1]
+        result = EM.Mori_Tanaka(Km, Gm, K, G, X, Alpha)
+        expected_result = (np.array([34.55599684, 32.40105226, 26.79516157]), np.array([36.37015697, 30.32361294, 22.02660628]))
+        assert np.allclose(result, expected_result, rtol=1e-6, atol=1e-6)
+        # same as computing each row separately
+        for i in range(X.shape[0]):
+            np.testing.assert_allclose(EM.Mori_Tanaka(Km, Gm, K, G, X[i], Alpha), (result[0][i], result[1][i]), rtol=1e-12)
+    def test_Mori_Tanaka_spheres_HS(self):
+        # Mori-Tanaka for spherical inclusions lies on the HS bounds (Mavko et al., Rock Physics Handbook, 4.9):
+        # stiff spheres in a softer matrix -> lower bound, soft spheres in a stiffer matrix -> upper bound
+        Ks, Gs = 76.8, 32  # stiff phase
+        Kc, Gc = 37, 20   # soft phase
+        f = np.linspace(0, 1, 6)  # volume fraction of the stiff phase
+        K, G = EM.Mori_Tanaka(Kc, Gc, [Ks], [Gs], f[:, None], [1])
+        np.testing.assert_allclose((K, G), EM.HS(f, Ks, Kc, Gs, Gc, bound='lower'), rtol=1e-10)
+        K, G = EM.Mori_Tanaka(Ks, Gs, [Kc], [Gc], (1-f)[:, None], [1])
+        np.testing.assert_allclose((K, G), EM.HS(f, Ks, Kc, Gs, Gc, bound='upper'), rtol=1e-10)
+    def test_Mori_Tanaka_MT_average(self):
+        # two spherical phases with the matrix as inhomogeneity 1 reduce to MT_average
+        f = np.linspace(0, 1, 5)  # volume fraction of the matrix
+        Ki, Gi = 5, 10
+        Km, Gm = 37, 45
+        K, G = EM.Mori_Tanaka(Km, Gm, [Ki], [Gi], (1-f)[:, None], [1])
+        np.testing.assert_allclose((K, G), EM.MT_average(f, Km, Gm, Km, Gm, Ki, Gi), rtol=1e-10)
+    def test_Mori_Tanaka_limits(self):
+        Km, Gm, Ki, Gi, alpha = 37., 44., 2.25, 0., 0.1
+        # no inclusions -> matrix moduli, no matrix -> inclusion moduli
+        np.testing.assert_allclose(EM.Mori_Tanaka(Km, Gm, [Ki], [Gi], [0.], [alpha]), (Km, Gm), rtol=1e-12)
+        np.testing.assert_allclose(EM.Mori_Tanaka(Km, Gm, [76.8], [32.], [1.], [alpha]), (76.8, 32.), rtol=1e-12)
+        # dilute limit: K = Km + x (Ki-Km) P, G = Gm + x (Gi-Gm) Q
+        x = 1e-8
+        P, Q = EM.PQ(Km, Gm, Ki, Gi, alpha)
+        np.testing.assert_allclose(EM.Mori_Tanaka(Km, Gm, [Ki], [Gi], [x], [alpha]), (Km + x*(Ki-Km)*P, Gm + x*(Gi-Gm)*Q), rtol=1e-12)
