@@ -71,6 +71,22 @@ class TestGM:
         
         assert np.allclose(result[0], expected_result[0], rtol=1e-6, atol=1e-6)
         assert np.allclose(result[1:], expected_result[1:], rtol=1e-6, atol=1e-6)
+    def test_johnson_paths(self,GM_input):
+        K0,G0=37,44
+        phi= 0.36
+        Cn = 6
+        epsilon= -0.03
+        epsilon_axial = -0.05
+        C_ref = GM.johnson(K0, G0,Cn, phi, epsilon, epsilon_axial, path='together')[0]
+        expected_stress = {'uni_iso': (-0.6854551525, -0.2556203297),
+                           'iso_uni': (-0.7860248185, -0.2053354967)}
+        for path, expected in expected_stress.items():
+            C, sigma33, sigma11 = GM.johnson(K0, G0,Cn, phi, epsilon, epsilon_axial, path=path)
+            # the stiffness does not depend on the loading path, only the stress does
+            assert np.allclose(C, C_ref)
+            assert np.allclose((sigma33, sigma11), expected, rtol=1e-6, atol=1e-6)
+        with pytest.raises(ValueError):
+            GM.johnson(K0, G0,Cn, phi, epsilon, epsilon_axial, path='iso-uni')
     def test_stiffsand(self,GM_input):
         phic, sigma,Cn, f, K0, G0, Kc, Gc,phib = GM_input
         phi = np.linspace(1e-7,phic,5) 
