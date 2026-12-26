@@ -16,6 +16,9 @@ class TestEmp:
         result = Empirical.esti_VS(Vp, vsh)
         expected_result= np.array([1544.70332922, 1931.5034334 ,  979.50251832])
         assert np.allclose(result, expected_result, rtol=1e-6, atol=1e-6)
+    def test_Storvoll(self):
+        # Z = 1.76*Vp - 2600
+        assert np.allclose(Empirical.Storvoll(np.array([920., 2680.])), [2000., 3000.])
     def test_Cp(self):
         assert np.allclose(Empirical.Cp(0.4), 8.639999999999999, rtol=1e-6, atol=1e-6)
 

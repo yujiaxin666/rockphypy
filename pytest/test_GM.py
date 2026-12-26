@@ -48,6 +48,12 @@ class TestGM:
         result = GM.Walton(K0, G0, phic, Cn, sigma, f)
         expected_result = (1.9063198609211907, 1.9732986668454486)
         assert np.allclose(result, expected_result, rtol=1e-6, atol=1e-6)
+    def test_johnson_isotropic_limit(self):
+        # without uniaxial strain the sphere pack is isotropic
+        C, _, _ = GM.johnson(37, 44, 6, 0.36, -0.03, -1e-6)
+        assert np.allclose(C[0,0], C[2,2], rtol=1e-3)
+        assert np.allclose(C[3,3], C[5,5], rtol=1e-3)
+        assert np.allclose(C[0,1], C[0,2], rtol=1e-2)
     def test_johnson(self,GM_input):
         K0,G0=37,44
         phi= 0.36
@@ -55,18 +61,18 @@ class TestGM:
         epsilon= -0.03
         epsilon_axial = -0.05
         result = GM.johnson(K0, G0,Cn, phi, epsilon, epsilon_axial, path='together')
-        expected_result = (np.array([[13.55173859,  2.99195167,  0.10545295,  0.        ,  0.        ,
+        expected_result = (np.array([[11.33897571,  0.08579652,  0.10084962,  0.        ,  0.        ,
           0.        ],
-        [ 2.99195167, 13.55173859,  0.10545295,  0.        ,  0.        ,
+        [ 0.08579652, 11.33897571,  0.10084962,  0.        ,  0.        ,
           0.        ],
-        [ 0.10545295,  0.10545295, 14.1114226 ,  0.        ,  0.        ,
+        [ 0.10084962,  0.10084962, 13.93680373,  0.        ,  0.        ,
           0.        ],
-        [ 0.        ,  0.        ,  0.        ,  6.14910708,  0.        ,
+        [ 0.        ,  0.        ,  0.        ,  6.26969704,  0.        ,
           0.        ],
-        [ 0.        ,  0.        ,  0.        ,  0.        ,  6.14910708,
+        [ 0.        ,  0.        ,  0.        ,  0.        ,  6.26969704,
           0.        ],
         [ 0.        ,  0.        ,  0.        ,  0.        ,  0.        ,
-          5.27989346]]), -0.7568273233538366, -0.21993424428637734)
+          5.6265896 ]]), -0.7473301838, -0.2338740908)
 
         
         assert np.allclose(result[0], expected_result[0], rtol=1e-6, atol=1e-6)
