@@ -326,11 +326,11 @@ class GM:
         Cw = 4/np.pi * (1/Ct -1/Cn)
         gamma = (3/32) *Cn*Ct*n*(1-phi)*np.sqrt(-epsilon)
         alpha = np.sqrt(epsilon/epsilon_axial)
-        I0 = (1/2)*(np.sqrt(1+alpha**2)+ alpha**2*np.log(1+np.sqrt(1+alpha**2)/alpha))
+        I0 = (1/2)*(np.sqrt(1+alpha**2)+ alpha**2*np.log((1+np.sqrt(1+alpha**2))/alpha))
         I2 = (1/4)*((1+alpha**2)**(3/2)-alpha**2*I0)
         I4 = (1/6)*((1+alpha**2)**(3/2)-3*alpha**2*I2)
         # stiffnesses
-        C11 =  gamma/alpha*(4*Bw/3 + 2*Cw/5 + epsilon/epsilon_axial *(2*Bw/15 + Cw/35))
+        C11 =  (gamma/alpha)* (2*Bw*(I0-I2) + (3*Cw/4)*(I0-2*I2+I4))
         C33 = (gamma/alpha)* (4*Bw*I2 + 2*Cw*I4)
 
         C13 = (gamma/alpha)* Cw*(I2-I4)
