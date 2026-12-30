@@ -235,7 +235,7 @@ class Empirical:
 
     @staticmethod
     def Storvoll(Z):
-        """Storvoll velocity compaction trend. The trend is for shale and shaly sediments but also used for siliciclastic rock like sandstone 
+        """Storvoll velocity compaction trend, Z = 1.76*Vp - 2600. The trend is for shale and shaly sediments but also used for siliciclastic rock like sandstone
 
         Parameters
         ----------
@@ -247,7 +247,7 @@ class Empirical:
         float or array
             Vp meters per second
         """        
-        V= 1/1.76*Z+2600
+        V= (Z+2600)/1.76
         return V
 
     @staticmethod
