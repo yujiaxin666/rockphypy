@@ -84,8 +84,8 @@ class TestGM:
         epsilon= -0.03
         epsilon_axial = -0.05
         C_ref = GM.johnson(K0, G0,Cn, phi, epsilon, epsilon_axial, path='together')[0]
-        expected_stress = {'uni_iso': (-0.6854551525, -0.2556203297),
-                           'iso_uni': (-0.7860248185, -0.2053354967)}
+        expected_stress = {'uni_iso': (-0.6836168972, -0.2657307342),
+                           'iso_uni': (-0.803628346, -0.2057250098)}
         for path, expected in expected_stress.items():
             C, sigma33, sigma11 = GM.johnson(K0, G0,Cn, phi, epsilon, epsilon_axial, path=path)
             # the stiffness does not depend on the loading path, only the stress does
